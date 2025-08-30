@@ -1,1 +1,155 @@
+import React from "react";
 
+// SEO-friendly Git repository name suggestion:
+// "react-adjective-scale-visualization"
+// 
+// Article/Project title suggestion:
+// "Interactive Adjective Scale Visualization with React and TailwindCSS"
+
+export default function AdjectiveScaleMockup() {
+  const [value, setValue] = React.useState(72); // 0–100
+  const TICKS = 120; // number of bars
+
+  // Map tick index → HSL color (warm → green, subtle saturation)
+  const colorFor = (i) => {
+    const t = i / (TICKS - 1); // 0..1
+    const hue = 20 + t * 110; // orange(20°) → green(130°)
+    const sat = 45; // softer saturation
+    const light = 60; // lightness for readability
+    return `hsl(${hue}deg ${sat}% ${light}%)`;
+  };
+
+  // Adaptive knob color based on value
+  const knobColor = () => {
+    if (value < 20) return "#e63946"; // red for low
+    if (value < 40) return "#f4a261"; // orange
+    if (value < 60) return "#e9c46a"; // yellow
+    if (value < 80) return "#2a9d8f"; // teal
+    return "#2b9348"; // green for high
+  };
+
+  const labels = [
+    "Worst Imaginable",
+    "Poor",
+    "OK",
+    "Good",
+    "Excellent",
+    "Best Imaginable",
+  ];
+
+  // Indices where we want major ticks (approx ranges between labels)
+  const dividerIndices = [20, 40, 60, 80, 100];
+
+  return (
+    <div className="min-h-screen w-full bg-neutral-50 text-neutral-800 p-8">
+      <div className="max-w-5xl mx-auto">
+        <h1 className="text-2xl font-semibold tracking-tight mb-6">Interactive Adjective Scale Visualization</h1>
+
+        {/* Label row */}
+        <div className="flex justify-between text-sm text-neutral-600 px-2 select-none">
+          {labels.map((l) => (
+            <span key={l} className="w-32 text-center font-medium">
+              {l}
+            </span>
+          ))}
+        </div>
+
+        {/* Scale container */}
+        <div className="relative mt-2 rounded-xl border border-neutral-200 bg-white shadow-sm p-4">
+          <div
+            className="relative h-12"
+            role="meter"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(value)}
+            aria-label="Adjective rating"
+          >
+            {/* ticks + dot-style major ticks */}
+            <div
+              className="absolute inset-0 grid gap-[2px]"
+              style={{ gridTemplateColumns: `repeat(${TICKS}, minmax(0, 1fr))` }}
+            >
+              {Array.from({ length: TICKS }).map((_, i) => {
+                const isDivider = dividerIndices.includes(i);
+                return (
+                  <div
+                    key={i}
+                    className="self-end"
+                    style={{
+                      width: "2px",
+                      height: "12px",
+                      background: isDivider ? "transparent" : colorFor(i),
+                      borderLeft: isDivider ? "2px dotted #444" : "none",
+                      opacity: isDivider ? 1 : 0.9,
+                    }}
+                  />
+                );
+              })}
+            </div>
+
+            {/* circular slider knob on same line */}
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={value}
+              onChange={(e) => setValue(Number(e.target.value))}
+              className="absolute bottom-0 w-full appearance-none bg-transparent"
+              style={{ height: "12px" }}
+            />
+            <style jsx>{`
+              input[type=range]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: ${knobColor()};
+                cursor: pointer;
+                margin-top: -2px;
+              }
+              input[type=range]::-moz-range-thumb {
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: ${knobColor()};
+                cursor: pointer;
+              }
+            `}</style>
+          </div>
+
+          {/* value readout */}
+          <div className="mt-4 flex items-center justify-end text-sm text-neutral-600">
+            <div className="w-32 text-right">
+              <span className="font-semibold text-neutral-800">{value}</span>
+              <span className="ml-1">/ 100</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Notes / options */}
+        <div className="mt-6 grid md:grid-cols-2 gap-4 text-sm text-neutral-600">
+          <div className="p-4 bg-white rounded-xl border border-neutral-200">
+            <p className="font-medium mb-2">Design notes</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>All scale bars are the same height (≈12px).</li>
+              <li>Colors transition from orange → green with soft HSL tones.</li>
+              <li>Major ticks use dotted lines, with the same height as other bars.</li>
+              <li>The slider knob is aligned with the scale, circular, and changes color based on the value.</li>
+            </ul>
+          </div>
+          <div className="p-4 bg-white rounded-xl border border-neutral-200">
+            <p className="font-medium mb-2">Quick customization (props/variables)</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li><code>TICKS</code>: Increase/decrease the frequency of bars.</li>
+              <li><code>dividerIndices</code>: Define positions for major dotted ticks.</li>
+              <li>Adjust <code>hue/sat/light</code> to change the color tones immediately.</li>
+              <li>Modify size/color of the slider knob via CSS or the <code>knobColor()</code> function.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
